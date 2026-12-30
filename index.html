@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aewin Playbook — Active Workflows &amp; Outreach Hub</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: #252c3f;
+      --text: #eef1f7;
+      --muted: #939db4;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+    .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .goal-pill {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--green);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    /* Active Tracker */
+    .tracker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .track-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .track-name { font-weight: 700; font-size: 14px; }
+    .status-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-active { border-color: var(--green); color: var(--green); }
+    .status-testing { border-color: var(--amber); color: var(--amber); }
+    .status-paused { border-color: var(--muted); color: var(--muted); }
+    .status-archived { border-color: var(--red); color: var(--red); }
+
+    /* Niche Cards */
+    .niche-list { display: flex; flex-direction: column; gap: 14px; }
+    .niche-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .niche-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .niche-title { font-size: 16px; font-weight: 800; }
+    .niche-who { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .niche-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .price-tag {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .ease-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-size: 13px;
+    }
+    .info-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .info-box.pain label { color: var(--red); }
+    .info-box.offer label { color: var(--green); }
+
+    .channels-row { font-size: 12.5px; color: var(--muted); }
+    .channels-row b { color: var(--text); }
+
+    .script-box {
+      background: #080a0f;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #dbe2f0;
+      white-space: pre-wrap;
+      position: relative;
+    }
+    .script-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .copy-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn.copied { background: var(--green); }
+
+    /* Checklist */
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+    .chk-row.done span { text-decoration: line-through; color: var(--muted); }
+
+    .hidden { display: none; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Aewin Playbook — Active Workflow Hub</h1>
+        <p>Har service, exact outreach message, aur abhi kya chal raha hai — sab ek jagah.</p>
+      </div>
+      <div class="goal-pill">Goal: $2,000 (4 x $500 Clients)</div>
+    </header>
+
+    <!-- ACTIVE STATUS TRACKER -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Abhi Kya Chal Raha Hai (Live Tracker)</h2>
+        <span class="sub">Status change karoge toh browser mein auto-save rahega</span>
+      </div>
+      <div class="tracker-grid" id="trackerGrid"></div>
+    </section>
+
+    <!-- DAILY 3-STEP CHECKLIST -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Aaj Ka 3-Step Execution Plan</h2>
+        <span class="sub">Overthinking band — sirf ye 3 ticks pure karo</span>
+      </div>
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('simple5', this)">5 Simple Niches (Pick 1 Now)</button>
+      <button class="tab-btn" onclick="switchTab('untouched', this)">Backup: 3 Zero-Spam Deep Niches</button>
+    </div>
+
+    <!-- TAB 1: 5 SIMPLE NICHES -->
+    <section class="section" id="tab-simple5">
+      <div class="section-head">
+        <h2>5 Simple Everyday Businesses (5 Second Mein Samajh Aayega)</h2>
+        <span class="sub">AI word pitch mein mat bolo — peeche AI kaam karega</span>
+      </div>
+      <div class="niche-list" id="simpleList"></div>
+    </section>
+
+    <!-- TAB 2: BACKUP DEEP NICHES -->
+    <section class="section hidden" id="tab-untouched">
+      <div class="section-head">
+        <h2>Backup: 3 Ultra-Low-Spam High-Ticket Niches ($600-$1,500)</h2>
+        <span class="sub">Thode technical hain, par zero competition hai</span>
+      </div>
+      <div class="niche-list" id="backupList"></div>
+    </section>
+
+    <footer>
+      Saved by Antigravity for Neo • Zero fluff, 100% action
+    </footer>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      { id: "simple-outreach", name: "5 Simple Everyday Niches", note: "Used Cars / Wedding Venues / Home Inspectors / Movers / Recruiters", status: "Active" },
+      { id: "ppf-demo", name: "PPF & Ceramic Quote Micro-App", note: "32 leads ready (IG + X) in DM Copilot", status: "Testing" },
+      { id: "loyalty-cards", name: "Cafe & Salon Loyalty Cards", note: "Paused: small shops see it as extra cost, not urgent pain", status: "Paused" }
+    ];
+
+    const CHECKLIST = [
+      { id: "c1", text: "Neeche 5 mein se sirf 1 niche pick karo (Recommended: #1 Used Car Dealers ya #2 Wedding Venues)" },
+      { id: "c2", text: "Google Maps / FB / IG se uske 10 US/UK businesses kholo aur 'Copy Message' dabake 10 DMs/Emails bhejo" },
+      { id: "c3", text: "Jiska bhi reply aaye, uska 1st free sample 24 ghante mein Antigravity se banwakar bhej do" }
+    ];
+
+    const SIMPLE_NICHES = [
+      {
+        id: 1,
+        title: "1. Used Car Dealers (Purani Car Showrooms)",
+        who: "Har hafte 10-30 cars Facebook Marketplace aur website par dalte hain",
+        price: "$500 - $1,000 / mo",
+        ease: "Ease: 92/100",
+        pain: "Roz 'Is this available?' wale 100 messages aate hain; showroom floor par busy hone se reply late hota hai aur buyer doosri jagah chala jata hai.",
+        offer: "Car inventory se auto-descriptions + 24/7 instant buyer message reply jo serious buyers ko seedha test-drive par book karwaye.",
+        channels: "Facebook Marketplace car dealer listings, Google Maps ('Used Car Dealer Miami/Austin/London'), Instagram showrooms.",
+        backend: "Antigravity / workflow unki car CSV ya link se clean Marketplace text + instant FAQ/test-drive reply flow banata hai.",
+        script: `Hey team, saw your cars listed around {City} and noticed you have strong inventory moving.\n\nQuick question: when Marketplace buyers message at night asking "is this still available", who replies to filter out time-wasters and book test drives?\n\nI set up an instant buyer-reply and listing desk specifically for used car lots so serious buyers book a visit in 30 seconds instead of messaging 5 other dealers.\n\nWant me to set up a free sample test-drive flow on 1 of your current cars so you can try it?`
+      },
+      {
+        id: 2,
+        title: "2. Wedding Venues & Banquet Halls (Shaadi / Event Halls)",
+        who: "1 wedding booking = $5,000 se $20,000+ revenue",
+        price: "$400 - $1,000 / mo",
+        ease: "Ease: 88/100",
+        pain: "Couples raat aur weekend par price aur available dates puchte hain. Venue wale Monday ko reply karte hain, tab tak couple doosra hall book kar leta hai.",
+        offer: "30-second auto reply + clean pricing brochure PDF + seedha venue tour (visit) calendar par book karna.",
+        channels: "Instagram ('wedding venue Dallas / Austin / UK'), Google Maps banquet halls, WeddingWire / The Knot contact emails.",
+        backend: "Form/IG DM aate hi 30 sec mein friendly tour-booking message + unka pricing PDF bhej kar calendar slot lock hota hai.",
+        script: `Hey {Name}, checked out {VenueName} and your space looks amazing for weekend weddings.\n\nWhen couples send an inquiry on Friday night or Sunday asking for pricing and open dates, do they sometimes book another tour before your team gets back to them on Monday?\n\nI build a simple 30-second tour-booking and brochure response desk for wedding venues so every inquiry gets your pricing and picks a tour slot right away.\n\nHappy to map out a free live demo for {VenueName} if you want to test it.`
+      },
+      {
+        id: 3,
+        title: "3. Home Inspectors (Ghar Check Karne Wale)",
+        who: "Ghar bikne se pehle roof/bijli/plumbing check karte hain",
+        price: "$500 - $1,000 / mo",
+        ease: "Ease: 84/100",
+        pain: "Din mein 2 ghante ghar inspect karte hain, par raat ko 7 PM se 3-5 ghante 150 photos se PDF report type karne mein family time khatam ho jata hai.",
+        offer: "Wo inspection ke baad photos + voice notes bhejenge, aur hum 30-60 min mein clean formatted inspection report draft ready karke denge.",
+        channels: "Google Maps ('Home Inspector Phoenix / Denver / Atlanta'), InterNACHI directory, Facebook Home Inspector groups.",
+        backend: "AI unke voice notes + room photos ko unke exact Spectora/HomeGauge comment format mein sort karta hai; tum 10 min final proofread karke bhejte ho.",
+        script: `Hey {Name}, saw your home inspection reviews in {City}.\n\nMost solo inspectors tell me the inspection takes 2 hours, but typing up 150 photos and defect notes at 8 PM steals another 3 hours every night.\n\nI run an evening report-prep desk for inspectors: you drop your walkthrough photos and quick voice notes, and we send back a clean, ready-to-review report draft in under an hour.\n\nWant to send 1 past rough inspection folder so I can format a sample draft for free?`
+      },
+      {
+        id: 4,
+        title: "4. Packers & Movers (Moving Companies)",
+        who: "Ghar shift karne wale log 4 movers ko ek saath quote bhejte hain",
+        price: "$500 - $1,200 / mo",
+        ease: "Ease: 80/100",
+        pain: "Jo mover pehle 60 second mein reply aur rough price estimate deta hai, booking usko milti hai. 1 ghanta late = customer gaya.",
+        offer: "Website form ya missed call par 30-sec SMS reply + ghar ke samaan ki photo/list se instant rough quote sheet.",
+        channels: "Google Maps ('Moving Company Tampa / Chicago / Manchester'), Yelp contact forms, Instagram local movers.",
+        backend: "Form/SMS trigger hote hi instant text jaata hai + uploaded room photos se item count aur rough estimate sheet tayyar hoti hai.",
+        script: `Hey team, saw your moving trucks in {City}.\n\nWhen someone requests a move quote, they usually message 4 companies at once and book whoever replies with a ballpark number in the first 2 minutes.\n\nI set up a 30-second quote-capture and room-list desk for local movers so you never lose a $1,500+ move just because your crew was on the road.\n\nMind if I send a quick 60-second demo customized for {CompanyName}?`
+      },
+      {
+        id: 5,
+        title: "5. Chhoti Recruiting Agencies (Hiring Agents)",
+        who: "Companies ke liye staff dhundhne wale chhote recruiters",
+        price: "$400 - $800 / mo",
+        ease: "Ease: 76/100",
+        pain: "Candidates gande format mein CV bhejte hain; recruiter ko client ko bhejne se pehle 20 min copy-paste karke apna logo/template lagana padta hai.",
+        offer: "Ugly candidate CV bhejo -> 5 minute mein agency ke clean branded PDF template mein contact details hide karke wapas lo.",
+        channels: "LinkedIn ('Boutique Recruiting Agency / Staffing Founder'), Reddit r/RecruitmentAgencies, Google search niche staffing firms.",
+        backend: "AI messy resume parse karke agency ke exact Word/PDF template mein daal deta hai, phone/email hide karta hai; tum quick layout check karke bhejte ho.",
+        script: `Hey {Name}, saw your staffing work in {Niche}.\n\nQuick question: how many minutes a week does your team waste reformatting messy candidate resumes into your agency template and stripping contact details before submitting to clients?\n\nI run a fast CV-formatting desk that turns any raw resume into your exact branded client-ready PDF in under 10 minutes.\n\nSend me 1 messy CV and your template, and I will format it free so you can see the speed.`
+      }
+    ];
+
+    const BACKUP_NICHES = [
+      {
+        id: 6,
+        title: "Fire Sprinkler Contractors (NFPA Deficiency Quotes)",
+        who: "Commercial buildings mein fire pipes & alarms check karne wali companies",
+        price: "$600 - $1,500 / mo",
+        ease: "Spam: 10%",
+        pain: "Inspection mein profit nahi hota; asli kamai kharab pipes ke repair quotes ($3k-$15k) se hoti hai, jo tech notes se time par nahi ban paate.",
+        offer: "Field tech ke notes/photos se 12h mein repair quote PDF banana aur Brycer portal clearing manage karna.",
+        channels: "Google Maps ('Fire Protection Sprinkler Contractor US'), LinkedIn Operations Managers.",
+        backend: "AI raw inspection PDF/photos se missing repair line items nikaal kar clean quote PDF banata hai.",
+        script: `Hey {Name}, noticed {Company} handles commercial sprinkler inspections in {City}.\n\nMost contractors tell us inspections barely break even, and the real margin is getting deficiency repair quotes out fast before the backlog piles up.\n\nSend over 1 raw field deficiency sheet and we will turn it into a clean, send-ready repair quote PDF for free.`
+      },
+      {
+        id: 7,
+        title: "Environmental Testing Firms (Phase I ESA Reports)",
+        who: "Commercial building bikne se pehle zameen/pollution test karne wali firms",
+        price: "$350 - $750 / report",
+        ease: "Spam: 6%",
+        pain: "2,000-page EDR database PDF padh ke summary tables likhne mein senior staff ke 15-20 ghante waste hote hain.",
+        offer: "EDR radius PDF se structured historical & data-gap tables 24h mein tayyar karke dena.",
+        channels: "LinkedIn Environmental Consulting Founders, Google search 'Phase I ESA Consultant'.",
+        backend: "AI 2,000-page regulatory PDF extract karke structured ASTM table draft banata hai.",
+        script: `Hey {Name}, noticed your firm handles Phase I ESAs in {State}.\n\nIf your geologists are burning 12+ hours sifting through huge EDR radius PDFs just to build summary tables, we take that raw PDF and return a cited draft table in 24 hours.\n\nHappy to process 1 sample EDR file free so your EP can check the accuracy.`
+      },
+      {
+        id: 8,
+        title: "Independent Customs Brokers",
+        who: "Border par import/export shipment clear karwane wale licensed brokers",
+        price: "$600 - $1,500 / mo",
+        ease: "Spam: 8%",
+        pain: "Exporters gande/adhure PDF invoices bhejte hain; ek messy invoice theek karne mein 30-60 min lagte hain.",
+        offer: "Messy supplier commercial invoice/packing list clean Excel table mein badalna aur missing Incoterms/weights flag karna.",
+        channels: "LinkedIn Licensed Customs Brokers, regional freight forwarder websites.",
+        backend: "AI multi-page supplier PDFs extract karke discrepancies flag karta hai before entry filing.",
+        script: `Hey {Name}, saw your customs brokerage work at {Company}.\n\nEntry writers tell us chasing missing weights and cleaning messy exporter PDF invoices eats 45 minutes per shipment.\n\nSend 1 messy commercial invoice + packing list and I will send back a clean, discrepancy-checked sheet free in 2 hours.`
+      }
+    ];
+
+    function loadState(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch { return fallback; }
+    }
+    function saveState(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function renderTracker() {
+      const saved = loadState("aewin_statuses", {});
+      const grid = document.getElementById("trackerGrid");
+      grid.innerHTML = "";
+      PROJECTS.forEach(p => {
+        const st = saved[p.id] || p.status;
+        const cls = "status-" + st.toLowerCase();
+        const card = document.createElement("div");
+        card.className = "track-card";
+        card.innerHTML = `
+          <div class="track-top">
+            <span class="track-name">${p.name}</span>
+            <select class="status-select ${cls}" data-id="${p.id}">
+              <option ${st==="Active"?"selected":""}>Active</option>
+              <option ${st==="Testing"?"selected":""}>Testing</option>
+              <option ${st==="Paused"?"selected":""}>Paused</option>
+              <option ${st==="Archived"?"selected":""}>Archived</option>
+            </select>
+          </div>
+          <div class="sub">${p.note}</div>
+        `;
+        card.querySelector("select").addEventListener("change", (e) => {
+          const cur = loadState("aewin_statuses", {});
+          cur[p.id] = e.target.value;
+          saveState("aewin_statuses", cur);
+          renderTracker();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderChecklist() {
+      const saved = loadState("aewin_checks", {});
+      const box = document.getElementById("checklist");
+      box.innerHTML = "";
+      CHECKLIST.forEach(c => {
+        const checked = !!saved[c.id];
+        const row = document.createElement("label");
+        row.className = "chk-row" + (checked ? " done" : "");
+        row.innerHTML = `<input type="checkbox" ${checked?"checked":""}><span>${c.text}</span>`;
+        row.querySelector("input").addEventListener("change", (e) => {
+          const cur = loadState("aewin_checks", {});
+          cur[c.id] = e.target.checked;
+          saveState("aewin_checks", cur);
+          renderChecklist();
+        });
+        box.appendChild(row);
+      });
+    }
+
+    function copyText(text, btn) {
+      const finish = () => {
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy Script"; btn.classList.remove("copied"); }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+      } else {
+        fallbackCopy(text, finish);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function renderNiches(list, targetId) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = "";
+      list.forEach(n => {
+        const card = document.createElement("div");
+        card.className = "niche-card";
+        card.innerHTML = `
+          <div class="niche-head">
+            <div>
+              <div class="niche-title">${n.title}</div>
+              <div class="niche-who">${n.who}</div>
+            </div>
+            <div class="niche-meta">
+              <span class="ease-tag">${n.ease}</span>
+              <span class="price-tag">${n.price}</span>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="info-box pain"><label>Unki Dikkat</label>${n.pain}</div>
+            <div class="info-box offer"><label>Tum Kya Doge</label>${n.offer}</div>
+          </div>
+          <div class="channels-row"><b>Kahan Milenge (Outreach):</b> ${n.channels}</div>
+          <div class="channels-row"><b>Peeche AI Kaam Kaise Karega:</b> ${n.backend}</div>
+          <div>
+            <div class="script-bar">
+              <span>Ready-to-Send Outreach Message (Zero Em-Dash)</span>
+              <button class="copy-btn">Copy Script</button>
+            </div>
+            <div class="script-box"></div>
+          </div>
+        `;
+        card.querySelector(".script-box").textContent = n.script;
+        card.querySelector(".copy-btn").addEventListener("click", (e) => copyText(n.script, e.target));
+        el.appendChild(card);
+      });
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-simple5").classList.toggle("hidden", id !== "simple5");
+      document.getElementById("tab-untouched").classList.toggle("hidden", id !== "untouched");
+    }
+
+    renderTracker();
+    renderChecklist();
+    renderNiches(SIMPLE_NICHES, "simpleList");
+    renderNiches(BACKUP_NICHES, "backupList");
+  </script>
+</body>
+</html>
